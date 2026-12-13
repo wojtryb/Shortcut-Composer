@@ -3,7 +3,8 @@
 
 from PyQt.QtGui import QCursor
 
-from api_krita.pyqt import Timer
+from api_krita import Krita
+from api_krita.pyqt import Timer, is_wayland
 from composer_utils import CirclePoints, Config
 from data_components import PieDeadzoneStrategy
 from .pie_label import PieLabel
@@ -62,9 +63,17 @@ class PieLabelSelector:
         """Show widget under the mouse and start mouse tracking loop."""
         self._mark_suggested_widget()
         self._pie_widget.draggable = False
+        if is_wayland():
+            self._anchor_to_active_window()
         self._pie_widget.move_center(QCursor().pos())
         self._pie_widget.show()
         self._timer.start()
+
+    def _anchor_to_active_window(self) -> None:
+        """Parent the widget to the window, so the popup can be shown."""
+        self._pie_widget.setParent(
+            Krita.get_active_qwindow(),
+            self._pie_widget.windowFlags())
 
     def stop_tracking(self) -> None:
         """Stop the mouse tracking loop."""

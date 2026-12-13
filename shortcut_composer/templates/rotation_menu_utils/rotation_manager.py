@@ -3,7 +3,8 @@
 
 from PyQt.QtGui import QCursor
 
-from api_krita.pyqt import Timer
+from api_krita import Krita
+from api_krita.pyqt import Timer, is_wayland
 from composer_utils import CirclePoints, Config
 from .rotation_widget import RotationWidget
 from .rotation_config import RotationConfig
@@ -35,6 +36,10 @@ class RotationManager:
     def start(self) -> None:
         """Show widget under the mouse and start the mouse tracking loop."""
         if not self._config.IS_WIDGET_HIDDEN.read():
+            if is_wayland():
+                self._rotation_widget.setParent(
+                    Krita.get_active_qwindow(),
+                    self._rotation_widget.windowFlags())
             self._rotation_widget.move_center(QCursor().pos())
             self._rotation_widget.show()
 

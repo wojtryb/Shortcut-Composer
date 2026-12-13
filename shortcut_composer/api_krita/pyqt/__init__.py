@@ -9,6 +9,7 @@ from .pixmap_transform import PixmapTransform
 from .round_button import RoundButton
 from .base_widget import BaseWidget
 from .painter import Painter
+from .platform import is_wayland
 from .timer import Timer
 
 __all__ = [
@@ -20,4 +21,5 @@ __all__ = [
     "RoundButton",
     "BaseWidget",
     "Painter",
+    "is_wayland",
     "Timer"]
