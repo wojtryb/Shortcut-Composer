@@ -10,7 +10,7 @@ from PyQt.QtGui import (
     QDragMoveEvent,
     QPaintEvent)
 
-from api_krita.pyqt import Painter, AnimatedWidget, BaseWidget
+from api_krita.pyqt import Painter, AnimatedWidget, BaseWidget, is_wayland
 from composer_utils import CirclePoints, Config
 from composer_utils.label import LabelWidget
 from .pie_widget_utils.pie_widget_style import PieWidgetStyle
@@ -87,12 +87,21 @@ class PieWidget(AnimatedWidget, BaseWidget, Generic[T]):
             animation_time_s=Config.PIE_ANIMATION_TIME.read(),
             fps_limit=Config.FPS_LIMIT.read())
 
-        self.setWindowFlags((
-            self.windowFlags() |
-            Qt.WindowType.Tool |
-            Qt.WindowType.FramelessWindowHint |
-            Qt.WindowType.WindowStaysOnTopHint |
-            Qt.WindowType.NoDropShadowWindowHint))
+        if is_wayland():
+            # Wayland compositors ignore the position requested for
+            # a toplevel window. A popup anchored to a parent window
+            # is the only way to display the widget under the cursor.
+            self.setWindowFlags((
+                Qt.WindowType.Popup |
+                Qt.WindowType.FramelessWindowHint |
+                Qt.WindowType.NoDropShadowWindowHint))
+        else:
+            self.setWindowFlags((
+                self.windowFlags() |
+                Qt.WindowType.Tool |
+                Qt.WindowType.FramelessWindowHint |
+                Qt.WindowType.WindowStaysOnTopHint |
+                Qt.WindowType.NoDropShadowWindowHint))
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
         self.setStyleSheet("background: transparent;")
         self.setCursor(Qt.CursorShape.CrossCursor)

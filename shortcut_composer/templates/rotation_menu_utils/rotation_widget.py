@@ -6,7 +6,7 @@ from typing import TypeVar, Generic
 from PyQt.QtCore import Qt
 from PyQt.QtGui import QPaintEvent
 
-from api_krita.pyqt import Painter, AnimatedWidget, BaseWidget
+from api_krita.pyqt import Painter, AnimatedWidget, BaseWidget, is_wayland
 from composer_utils import Config
 from .rotation_widget_utils import RotationPainter, WidgetState
 from .rotation_config import RotationConfig
@@ -39,12 +39,21 @@ class RotationWidget(AnimatedWidget, BaseWidget, Generic[T]):
         self._resize()
 
         self.setAcceptDrops(True)
-        self.setWindowFlags((
-            self.windowFlags() |
-            Qt.WindowType.Tool |
-            Qt.WindowType.FramelessWindowHint |
-            Qt.WindowType.WindowStaysOnTopHint |
-            Qt.WindowType.NoDropShadowWindowHint))
+        if is_wayland():
+            # Wayland compositors ignore the position requested for
+            # a toplevel window. A popup anchored to a parent window
+            # is the only way to display the widget under the cursor.
+            self.setWindowFlags((
+                Qt.WindowType.Popup |
+                Qt.WindowType.FramelessWindowHint |
+                Qt.WindowType.NoDropShadowWindowHint))
+        else:
+            self.setWindowFlags((
+                self.windowFlags() |
+                Qt.WindowType.Tool |
+                Qt.WindowType.FramelessWindowHint |
+                Qt.WindowType.WindowStaysOnTopHint |
+                Qt.WindowType.NoDropShadowWindowHint))
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
         self.setStyleSheet("background: transparent;")
         # Name can be used by window compositor although the bar is hidden
